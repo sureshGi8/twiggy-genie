@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: twiggy-server
+    runtime: node
+    region: singapore
+    buildCommand: npm ci
+    startCommand: npm run start -w @twiggy/server
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: GOOGLE_GENERATIVE_AI_API_KEY
+        sync: false

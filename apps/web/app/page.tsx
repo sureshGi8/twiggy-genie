@@ -13,6 +13,12 @@ const STATUS: Record<string, string> = {
   OUT_FOR_DELIVERY: "Out for delivery", DELIVERED: "Delivered", CANCELLED: "Cancelled",
 };
 const EMPTY = { items: [] as any[], total: 0 };
+const EXAMPLES = [
+  "Something spicy under ₹300",
+  "A light, healthy lunch",
+  "North Indian dinner for two",
+  "Dinner that arrives in 30 minutes",
+];
 
 export default function Home() {
   const [user, setUser] = useState<any>(undefined);
@@ -76,13 +82,15 @@ export default function Home() {
     setBusy(false);
   }
 
-  const send = (e: React.FormEvent) => {
-    e.preventDefault();
-    const message = input.trim();
+  const ask = (message: string) => {
     if (!message || busy) return;
     setInput("");
     add({ kind: "you", text: message });
     run(() => streamChat(message, onEvent));
+  };
+  const send = (e: React.FormEvent) => {
+    e.preventDefault();
+    ask(input.trim());
   };
 
   const confirm = () => run(async () => {
@@ -101,7 +109,7 @@ export default function Home() {
 
   if (user === undefined) return <p className="loading">Loading…</p>;
   if (!user) return <Profile onDone={setUser} />;
-  if (editing) return <Profile user={user} onDone={(u) => { setUser(u); setEditing(false); showPreview(null); }} />;
+  if (editing) return <Profile user={user} onBack={() => setEditing(false)} onDone={(u) => { setUser(u); setEditing(false); showPreview(null); }} />;
 
   return (
     <div className="shell">
@@ -114,7 +122,15 @@ export default function Home() {
 
       <main>
         <div className="log" aria-live="polite">
-          {!items.length && <p className="hint">Tell me what you’d like to eat. For example: “something spicy under ₹300 in 45 minutes, no peanuts”.</p>}
+          {!items.length && (
+            <div className="welcome">
+              <h1>What are you craving?</h1>
+              <p>Tell me in your own words, or start with one of these.</p>
+              <div className="examples">
+                {EXAMPLES.map((x) => <button key={x} disabled={busy} onClick={() => ask(x)}>{x}</button>)}
+              </div>
+            </div>
+          )}
           {items.map((x, i) =>
             x.kind === "tool" ? (
               <details key={i} className={x.output?.error ? "tool failed" : "tool"}>

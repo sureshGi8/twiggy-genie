@@ -101,3 +101,8 @@ Remaining failures in run 2:
 - Intent 36: a real Genie error. "Chicken biryani for two" added one large portion instead of two.
 
 Only one model was run. Results vary between attempts.
+
+## Web diet options
+
+The web forms offer Vegetarian and Non-vegetarian only. The API and MCP server also support Jain and
+eggetarian profiles, for example through `POST /api/eval/token`.

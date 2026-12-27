@@ -1,12 +1,13 @@
 "use client";
 import { useState } from "react";
+import PastOrders from "./PastOrders";
 import { api } from "./api";
 
 const CITIES = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"];
 const ALLERGENS = ["dairy", "gluten", "soy", "peanut", "tree_nut", "egg", "shellfish"];
 
 /** Sign up, log in, or (with a user) edit the profile. */
-export default function Profile({ user, onDone }: { user?: any; onDone: (u: any) => void }) {
+export default function Profile({ user, onDone, onBack }: { user?: any; onDone: (u: any) => void; onBack?: () => void }) {
   const [mode, setMode] = useState<"login" | "signup">("signup");
   const [error, setError] = useState("");
   const full = !!user || mode === "signup";
@@ -30,7 +31,7 @@ export default function Profile({ user, onDone }: { user?: any; onDone: (u: any)
     }
   }
 
-  return (
+  const form = (
     <form className="profile" onSubmit={submit}>
       <h1>{user ? "Your profile" : mode === "signup" ? "Create your account" : "Log in"}</h1>
       {!user && (
@@ -44,9 +45,10 @@ export default function Profile({ user, onDone }: { user?: any; onDone: (u: any)
           <label>City<select name="city" defaultValue={user?.city}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
           <label>Delivery address<input name="address" defaultValue={user?.address} /></label>
           <label>Diet
-            <select name="diet" defaultValue={user?.diet ?? "veg"}>
-              <option value="veg">Vegetarian</option><option value="jain">Jain</option>
-              <option value="eggetarian">Eggetarian</option><option value="nonveg">Non-vegetarian</option>
+            {/* A saved diet that isn't listed must be re-chosen, never silently changed. */}
+            <select name="diet" required defaultValue={!user ? "veg" : ["veg", "nonveg"].includes(user.diet) ? user.diet : ""}>
+              <option value="" disabled>Choose your diet</option>
+              <option value="veg">Vegetarian</option><option value="nonveg">Non-vegetarian</option>
             </select>
           </label>
           <fieldset>
@@ -56,6 +58,7 @@ export default function Profile({ user, onDone }: { user?: any; onDone: (u: any)
                 <input type="checkbox" name="allergens" value={a} defaultChecked={user?.allergens.includes(a)} />{a.replace("_", " ")}
               </label>
             ))}
+            <p className="safety">Genie blocks dishes that list these allergens. It can’t check for cross-contamination, so contact the restaurant if your allergy is severe.</p>
           </fieldset>
           <label>Usual budget (₹)<input name="budget" type="number" min={1} defaultValue={user?.budget} /></label>
         </>
@@ -68,5 +71,29 @@ export default function Profile({ user, onDone }: { user?: any; onDone: (u: any)
         </button>
       )}
     </form>
+  );
+
+  if (user)
+    return (
+      <div className="account">
+        <button type="button" className="back" onClick={onBack}>← Back to chat</button>
+        {form}
+        <PastOrders />
+      </div>
+    );
+  return (
+    <div className="auth">
+      <section className="intro">
+        <strong>Genie by Twiggy</strong>
+        <h2>Say what you’re craving.</h2>
+        <p>Genie finds it, checks it against your diet and allergies, and waits for your go-ahead before ordering.</p>
+        <ul>
+          <li>Veg or non-veg</li>
+          <li>Your allergens are checked on every order</li>
+          <li>Live order tracking in the chat</li>
+        </ul>
+      </section>
+      <div>{form}</div>
+    </div>
   );
 }

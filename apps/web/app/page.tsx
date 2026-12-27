@@ -12,6 +12,9 @@ const STATUS: Record<string, string> = {
   PLACED: "Placed", ACCEPTED: "Accepted", PREPARING: "Preparing",
   OUT_FOR_DELIVERY: "Out for delivery", DELIVERED: "Delivered", CANCELLED: "Cancelled",
 };
+/** The model sometimes quotes dish (D1234) or restaurant (R012) ids despite being told not to. */
+const hideIds = (text: string) =>
+  text.replace(/\s*\((?:(?:dish|restaurant)?\s*id:?\s*)?(?:D\d{4}|R\d{3})\)|\s*\b(?:D\d{4}|R\d{3})\b/gi, "");
 const EMPTY = { items: [] as any[], total: 0 };
 const EXAMPLES = [
   "Something spicy under ₹300",
@@ -146,7 +149,7 @@ export default function Home() {
                 )}
               </div>
             ) : (
-              <p key={i} className={x.kind}>{x.text}</p>
+              <p key={i} className={x.kind}>{x.kind === "genie" ? hideIds(x.text) : x.text}</p>
             ),
           )}
           <div ref={end} />
